@@ -36,7 +36,12 @@ func run(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintf(stderr, "read targets: %v\n", err)
 		return 2
 	}
-	client := &http.Client{Timeout: *timeout}
+	client := &http.Client{
+		Timeout: *timeout,
+		CheckRedirect: func(req *http.Request, via []*http.Request) error {
+			return http.ErrUseLastResponse
+		},
+	}
 	results := AuditAll(client, targets)
 	if *asJSON {
 		if err := writeJSON(stdout, results, *minScore); err != nil {
